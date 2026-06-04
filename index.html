@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinanceBuddy — Premium Wealth Tracker & Split-Bill Calculator</title>
+  <meta name="description" content="Manage your expenses, view visual categories, and calculate complex bill splits in a beautiful responsive dashboard.">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <h1>Finance<span>Buddy</span></h1>
+      </div>
+      <p class="tagline">Your elegant companion for tracking assets and dividing sharing bills.</p>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- COLUMN 1: Financial Overview & Add Transaction -->
+      <section class="dashboard-col left-col">
+        
+        <!-- Balance Overview Card -->
+        <div class="glass-card balance-card">
+          <h2>Net Worth Overview</h2>
+          <div class="balance-display">
+            <span class="currency-symbol">$</span>
+            <span id="total-balance" class="balance-value">0.00</span>
+          </div>
+          <div class="ledger-stats">
+            <div class="stat-box income">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Income</span>
+                <span id="total-income" class="stat-value">$0.00</span>
+              </div>
+            </div>
+            <div class="stat-box expense">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Expenses</span>
+                <span id="total-expense" class="stat-value">$0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Transaction Card -->
+        <div class="glass-card transaction-form-card">
+          <h2>Record Transaction</h2>
+          <form id="transaction-form" novalidate>
+            <div class="form-group-toggle">
+              <input type="radio" id="type-expense" name="type" value="expense" checked>
+              <label for="type-expense" class="toggle-btn btn-expense">Expense</label>
+              
+              <input type="radio" id="type-income" name="type" value="income">
+              <label for="type-income" class="toggle-btn btn-income">Income</label>
+            </div>
+
+            <div class="form-group">
+              <label for="tx-description">Description</label>
+              <div class="input-wrapper">
+                <input type="text" id="tx-description" placeholder="e.g., Coffee, Salary, Rent" required max="50">
+              </div>
+              <span class="error-msg" id="err-description"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="tx-amount">Amount ($)</label>
+                <div class="input-wrapper">
+                  <input type="number" id="tx-amount" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <span class="error-msg" id="err-amount"></span>
+              </div>
+
+              <div class="form-group col-6" id="category-group">
+                <label for="tx-category">Category</label>
+                <div class="input-wrapper select-wrapper">
+                  <select id="tx-category">
+                    <option value="" disabled selected>Select...</option>
+                    <option value="Food">🍔 Food & Dining</option>
+                    <option value="Rent">🏠 Housing & Rent</option>
+                    <option value="Transport">🚗 Transportation</option>
+                    <option value="Entertainment">🎬 Entertainment</option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                    <option value="Health">⚕️ Health & Medical</option>
+                    <option value="Utilities">💡 Bills & Utilities</option>
+                    <option value="Other">❓ Other</option>
+                  </select>
+                </div>
+                <span class="error-msg" id="err-category"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn hover-trigger">
+              <span>Log Transaction</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- COLUMN 2: Ledgers & Category Breakdown -->
+      <section class="dashboard-col mid-col">
+        
+        <!-- Ledger Card -->
+        <div class="glass-card ledger-card">
+          <div class="ledger-header">
+            <h2>Transaction Log</h2>
+            <div class="search-bar">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="search-input" placeholder="Search description...">
+            </div>
+          </div>
+
+          <!-- Quick Filters -->
+          <div class="filter-pills">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="income">Incomes</button>
+            <button class="pill" data-filter="expense">Expenses</button>
+          </div>
+
+          <!-- Ledger List -->
+          <div class="ledger-list-container">
+            <ul id="ledger-list" class="ledger-list">
+              <!-- Dynamically populated -->
+            </ul>
+            <div id="empty-state" class="empty-state hidden">
+              <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              <p>No matching transactions found.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Category Breakdown Card -->
+        <div class="glass-card charts-card">
+          <h2>Expense Distribution</h2>
+          <div class="chart-layout">
+            <div id="chart-container" class="chart-container">
+              <!-- Visual category list with progress bars -->
+            </div>
+            <div id="no-expenses-message" class="empty-chart-state hidden">
+              <p>No expense data available to graph. Log an expense to visualize.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- COLUMN 3: Split Bill workspace -->
+      <section class="dashboard-col right-col">
+        
+        <div class="glass-card split-bill-card">
+          <div class="split-header">
+            <h2>Split-Bill Workspace</h2>
+            <span class="badge">Collab Tools</span>
+          </div>
+          <p class="section-desc">Instantly calculate shared bills with tip additions and tax shares.</p>
+
+          <form id="split-form" novalidate>
+            <div class="form-group">
+              <label for="split-amount">Total Bill Amount ($)</label>
+              <div class="input-wrapper prefix">
+                <span class="input-prefix">$</span>
+                <input type="number" id="split-amount" placeholder="0.00" step="0.01" min="0.01" required>
+              </div>
+              <span class="error-msg" id="err-split-amount"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="split-people">Number of Friends</label>
+              <div class="input-wrapper prefix">
+                <span class="input-prefix">👥</span>
+                <input type="number" id="split-people" placeholder="1" min="1" step="1" required value="2">
+              </div>
+              <span class="error-msg" id="err-split-people"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="split-tip">Tip (%)</label>
+                <div class="input-wrapper suffix">
+                  <input type="number" id="split-tip" placeholder="0" min="0" step="1" value="15">
+                  <span class="input-suffix">%</span>
+                </div>
+                <span class="error-msg" id="err-split-tip"></span>
+              </div>
+
+              <div class="form-group col-6">
+                <label for="split-tax">Tax (%)</label>
+                <div class="input-wrapper suffix">
+                  <input type="number" id="split-tax" placeholder="0" min="0" step="0.1" value="8">
+                  <span class="input-suffix">%</span>
+                </div>
+                <span class="error-msg" id="err-split-tax"></span>
+              </div>
+            </div>
+
+            <!-- Calculated Output area -->
+            <div class="split-output-card">
+              <div class="output-row">
+                <span>Tip Added:</span>
+                <strong id="split-out-tip">$0.00</strong>
+              </div>
+              <div class="output-row">
+                <span>Tax Added:</span>
+                <strong id="split-out-tax">$0.00</strong>
+              </div>
+              <div class="output-row grand-total-row">
+                <span>Grand Total:</span>
+                <strong id="split-out-total">$0.00</strong>
+              </div>
+              <div class="per-person-result">
+                <span class="result-label">Per Friend Share</span>
+                <div class="result-value">
+                  <span class="currency">$</span>
+                  <span id="split-out-share">0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn split-btn-submit hover-trigger">
+              <span>Split Bill & Settle</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <div class="footer-status">
+        <span class="status-indicator"></span>
+        <span>Local Database Connected</span>
+      </div>
+      <p>&copy; 2026 FinanceBuddy. Crafted for High-Performance Portfolio Presentations.</p>
+    </footer>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script type="module" src="src/js/app.js"></script>
+</body>
+</html>
