@@ -1,0 +1,685 @@
+/* ----------------------------------------------------
+   TaskFlow SaaS Kanban Board Stylesheet
+   Theme: Steel-Dark with Vibrant Priority Tags
+---------------------------------------------------- */
+
+:root {
+  /* Layout Colors */
+  --bg-board: #0b0f19;
+  --bg-column: #111827;
+  --bg-card: #1f2937;
+  --card-border: rgba(255, 255, 255, 0.05);
+  
+  --color-title: #f9fafb;
+  --color-desc: #9ca3af;
+  --color-muted: #6b7280;
+
+  /* Priority Badges */
+  --color-high: #f87171;
+  --bg-high: rgba(239, 68, 68, 0.12);
+  --color-medium: #fbbf24;
+  --bg-medium: rgba(245, 158, 11, 0.12);
+  --color-low: #34d399;
+  --bg-low: rgba(16, 185, 129, 0.12);
+
+  /* Status Colors */
+  --accent-todo: #6366f1;       /* Indigo */
+  --accent-progress: #f59e0b;   /* Amber */
+  --accent-done: #10b981;       /* Emerald */
+  
+  --border-radius: 12px;
+  --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ----------------------------------------------------
+   Reset & Main Layout
+---------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-board);
+  color: var(--color-title);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.board-wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ----------------------------------------------------
+   Header Toolbar
+---------------------------------------------------- */
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  padding-bottom: 20px;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--accent-todo);
+  filter: drop-shadow(0 0 4px var(--accent-todo));
+}
+
+.board-header h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.board-header h1 span {
+  background: linear-gradient(135deg, var(--accent-todo) 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Toolbar widgets */
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-muted);
+}
+
+#board-search {
+  padding: 8px 12px 8px 36px;
+  background: rgba(17, 24, 39, 0.8);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  color: var(--color-title);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  width: 200px;
+  transition: var(--transition-smooth);
+}
+
+#board-search:focus {
+  width: 250px;
+  border-color: var(--accent-todo);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+}
+
+/* Priority Filter Pills */
+.priority-filters {
+  display: flex;
+  gap: 6px;
+  background: rgba(17, 24, 39, 0.4);
+  padding: 4px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.02);
+}
+
+.filter-pill {
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: none;
+  background: transparent;
+  color: var(--color-desc);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.filter-pill:hover {
+  color: var(--color-title);
+}
+
+.filter-pill.active {
+  background: var(--bg-card);
+  color: var(--color-title);
+  box-shadow: var(--shadow-card);
+}
+
+/* Create Task Button */
+.add-task-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--accent-todo);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.add-task-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+}
+
+/* ----------------------------------------------------
+   Kanban Grid Layout
+---------------------------------------------------- */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  flex-grow: 1;
+  align-items: stretch;
+}
+
+.board-column {
+  background-color: var(--bg-column);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-radius: var(--border-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 480px;
+}
+
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.column-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+
+.column-indicator.todo { background-color: var(--accent-todo); }
+.column-indicator.progress-indicator { background-color: var(--accent-progress); }
+.column-indicator.done { background-color: var(--accent-done); }
+
+.column-header h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.column-count {
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.05);
+  color: var(--color-desc);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------
+   Drag & Drop Zones
+---------------------------------------------------- */
+.drop-zone {
+  flex-grow: 1;
+  border-radius: var(--border-radius);
+  transition: var(--transition-smooth);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Highlighting column when item is dragged over it */
+.drop-zone.drag-over {
+  background: rgba(99, 102, 241, 0.02);
+  outline: 2px dashed rgba(99, 102, 241, 0.25);
+  outline-offset: 4px;
+}
+
+#col-in-progress .drop-zone.drag-over {
+  background: rgba(245, 158, 11, 0.02);
+  outline-color: rgba(245, 158, 11, 0.25);
+}
+
+#col-done .drop-zone.drag-over {
+  background: rgba(16, 185, 129, 0.02);
+  outline-color: rgba(16, 185, 129, 0.25);
+}
+
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+  min-height: 200px;
+}
+
+/* ----------------------------------------------------
+   Task Card Styles
+---------------------------------------------------- */
+.task-card {
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  position: relative;
+  transition: var(--transition-smooth);
+  animation: cardSlideIn 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+/* Dragging active state */
+.task-card.dragging {
+  opacity: 0.3;
+  transform: scale(0.96);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.card-top h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-title);
+  line-height: 1.3;
+}
+
+.delete-task-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: var(--transition-fast);
+}
+
+.task-card:hover .delete-task-btn {
+  opacity: 1;
+}
+
+.delete-task-btn:hover {
+  color: var(--color-high);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.card-desc {
+  font-size: 0.8rem;
+  color: var(--color-desc);
+  margin-bottom: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dashed rgba(255,255,255,0.03);
+  padding-top: 10px;
+}
+
+/* Priority tags */
+.priority-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.priority-badge.high {
+  background-color: var(--bg-high);
+  color: var(--color-high);
+}
+
+.priority-badge.medium {
+  background-color: var(--bg-medium);
+  color: var(--color-medium);
+}
+
+.priority-badge.low {
+  background-color: var(--bg-low);
+  color: var(--color-low);
+}
+
+/* Time spent visual widgets */
+.time-tracker-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-desc);
+}
+
+.time-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--color-muted);
+}
+
+/* Active running task styles */
+.task-card.active-timer {
+  border-color: rgba(245, 158, 11, 0.15);
+}
+
+.task-card.active-timer .time-tracker-badge {
+  color: var(--color-medium);
+}
+
+.task-card.active-timer .time-icon {
+  color: var(--color-medium);
+  animation: clockSpin 4s linear infinite;
+}
+
+/* ----------------------------------------------------
+   Add Task Modal Screen
+---------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(3, 5, 12, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  transition: var(--transition-smooth);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-column);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--border-radius);
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  animation: modalScaleUp 0.35s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+.modal-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.8rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: var(--color-title);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: #090d16;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px;
+  color: var(--color-title);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  resize: none;
+  transition: var(--transition-fast);
+}
+
+textarea:focus {
+  border-color: var(--accent-todo);
+}
+
+input[type="text"], select {
+  width: 100%;
+  padding: 10px 14px;
+  background: #090d16;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px;
+  color: var(--color-title);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+input:focus, select:focus {
+  border-color: var(--accent-todo);
+}
+
+/* Custom select decoration */
+.select-wrapper {
+  position: relative;
+}
+.select-wrapper::after {
+  content: '▼';
+  font-size: 0.65rem;
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+}
+
+/* Modal form buttons */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 6px;
+  color: var(--color-desc);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.cancel-btn:hover {
+  background: rgba(255,255,255,0.03);
+  color: var(--color-title);
+}
+
+.save-btn {
+  padding: 10px 20px;
+  background: var(--accent-todo);
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.save-btn:hover {
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+}
+
+.error-msg {
+  font-size: 0.75rem;
+  color: var(--color-high);
+  min-height: 14px;
+  display: block;
+}
+
+.input-error {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+/* ----------------------------------------------------
+   Board Footer
+---------------------------------------------------- */
+.board-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255,255,255,0.03);
+  padding-top: 16px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.footer-metrics strong {
+  color: var(--color-medium);
+}
+
+.ticking-indicator {
+  position: relative;
+  display: inline-block;
+}
+
+/* ----------------------------------------------------
+   CSS Keyframes
+---------------------------------------------------- */
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-exit {
+  animation: cardSlideOut 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes cardSlideOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes modalScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes clockSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Responsive Grid columns layout */
+@media (max-width: 900px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+  .board-column {
+    min-height: 300px;
+  }
+}
